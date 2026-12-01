@@ -1,13 +1,46 @@
-name: Playwright Tests - simple workflow triggered by workflow_call
+name: Playwright Tests - job triggered by workflow_call
 on:
   workflow_call:
+    inputs:
+      version:
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  checks: write
+  id-token: write
 
 jobs:
   run-tests:
+    timeout-minutes: 5
     runs-on: ubuntu-latest
     steps:
-      - name: Print on console
-        run: echo "run-tests of workflow"
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ inputs.version }}
+          cache: "npm"
+          registry-url: "https://npm.pkg.github.com"
+      - name: Install dependencies
+        run: npm ci
+      - name: Install Playwright Browsers
+        run: npx playwright install --with-deps
+      - name: Run Playwright tests
+        run: npm run test:smoke
+      - name: Archive test results
+        if: success() || failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports-smoke-tests
+          path: |
+            playwright-report/**/*.*
+            test-results/**/*.*
+      - name: Publish smoke test report
+        if: success() || failure()
+        uses: mikepenz/action-junit-report@v4
+        with:
+          report_paths: "./playwright-report/results.xml"
 
   final-job:
     runs-on: ubuntu-latest
@@ -15,4 +48,4 @@ jobs:
     if: always()
     steps:
       - name: Print on console
-        run: echo "final-job of workflow"
+        run: echo "final-job of workflow based on node version ${{ inputs.version }}"

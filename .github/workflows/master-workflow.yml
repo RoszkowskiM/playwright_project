@@ -5,7 +5,7 @@ on:
   pull_request:
     branches: [main, master]
 
-permissions: # needed, because we need permissions in one of steps in child workflow (run-tests.yml)
+permissions: # needed, because we need permissions in one of steps in child workflow (simple-jobs.yml)
   contents: read
   checks: write
   id-token: write

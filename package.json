@@ -9,6 +9,7 @@
     "test:headed": "npx playwright test --headed",
     "test:login": "npx playwright test --grep \"@login\"",
     "test:smoke": "npx playwright test --grep \"@smoke\"",
+    "test:notsmoke": "npx playwright test --grep-invert \"@smoke\"",
     "payment": "npx playwright test --grep \"@payment\""
   },
   "keywords": [],

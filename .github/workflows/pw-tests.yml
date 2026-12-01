@@ -14,7 +14,7 @@ permissions:
     id-token: write
 
 jobs:
- run-tests:
+ run-smoke-tests:
    timeout-minutes: 5
    runs-on: ubuntu-latest
    steps:
@@ -48,16 +48,73 @@ jobs:
        if: steps.playwright-cache.outputs.cache-hit != 'true'
        run: npx playwright install --with-deps
      - name: Run Playwright tests
-       run: npm run test
+       run: npm run test:smoke
      - name: Archive test results
        if: success() || failure()
        uses: actions/upload-artifact@v7
        with:
-        name: test-reports
+        name: test-reports-smoke-tests
         path: |
           playwright-report/**/*.*
           test-results/**/*.*
-     - name: Publish test report
+     - name: Publish smoke test report
+       uses: mikepenz/action-junit-report@v6
+       if: success() || failure() # always run even if the previous step fails
+       with:
+        report_paths: './playwright-report/results.xml'
+     - name: Save cache always
+       id: save-playwright-cache
+       if: always()
+       uses: actions/cache/save@v5
+       with:
+          path: |
+            ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ env.PLAYWRIGHT_VERSION }}
+  
+ run-all-tests:
+   timeout-minutes: 5
+   runs-on: ubuntu-latest
+   steps:
+     - uses: actions/checkout@v5
+     - uses: actions/setup-node@v5
+       with:
+         node-version: 24
+         cache: "npm"
+         registry-url: "https://npm.pkg.github.com"
+     - name: Get installed Playwright version
+       id: playwright-version
+       run: echo "PLAYWRIGHT_VERSION=$(node -e "console.log(require('./package-lock.json').packages['node_modules/@playwright/test'].version)")" >> $GITHUB_ENV
+     - name: Cache playwright binaries
+       uses: actions/cache@v6
+       id: playwright-cache
+       with:
+          path: |
+            ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ env.PLAYWRIGHT_VERSION }}
+     - name: Cache node_modules
+       uses: actions/cache@v6
+       id: node-cache
+       with:
+          path: |
+            node_modules
+          key: node_modules-${{ hashFiles('package-lock.json') }}
+     - name: Install dependencies
+       if: steps.node-cache.outputs.cache-hit != 'true'
+       run: npm ci
+     - name: Install Playwright Browsers
+       if: steps.playwright-cache.outputs.cache-hit != 'true'
+       run: npx playwright install --with-deps
+     - name: Run Playwright tests
+       run: npm run test:notsmoke
+     - name: Archive test results
+       if: success() || failure()
+       uses: actions/upload-artifact@v7
+       with:
+        name: test-reports-all-tests
+        path: |
+          playwright-report/**/*.*
+          test-results/**/*.*
+     - name: Publish all test report
        uses: mikepenz/action-junit-report@v6
        if: success() || failure() # always run even if the previous step fails
        with:

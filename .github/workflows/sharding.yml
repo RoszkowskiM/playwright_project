@@ -69,6 +69,6 @@ jobs:
           path: playwright-report
           retention-days: 14
       - name: Delete individual blob reports
-        uses: geekyeggo/delete-artifact@v5
+        uses: geekyeggo/delete-artifact@v6
         with:
           name: blob-report-*

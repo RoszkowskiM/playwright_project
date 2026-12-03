@@ -47,6 +47,12 @@ jobs:
           pattern: blob-report-*
           path: all-blob-reports
           merge-multiple: true
+      - name: Upload all blob reports
+        uses: actions/upload-artifact@v7
+        with:
+          name: all-blob-reports
+          path: all-blob-reports
+          retention-days: 14
       - name: Merge into HTML Report
         run: npx playwright merge-reports --reporter html ./all-blob-reports
       - name: Upload HTML report

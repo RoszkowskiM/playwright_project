@@ -1,6 +1,11 @@
 name: Playwright Tests - Simple Sharding
 on:
   workflow_dispatch: # MANUAL TRIGGER
+  
+permissions:
+  actions: write
+  contents: read
+  
 jobs:
   playwright-tests:
     timeout-minutes: 5
@@ -10,13 +15,14 @@ jobs:
       matrix:
         shardIndex: [1, 2, 3, 4]
         shardTotal: [4]
+        
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: 24
       - name: Install dependencies
-        run: npm i
+        run: npm ci
       - name: Install Playwright browsers
         run: npx playwright install --with-deps
       - name: Run Playwright tests
@@ -34,13 +40,14 @@ jobs:
     if: always()
     needs: [playwright-tests]
     runs-on: ubuntu-latest
+    
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: 24
       - name: Install dependencies
-        run: npm i
+        run: npm ci
       - name: Download blob reports from GitHub Actions Artifacts
         uses: actions/download-artifact@v8
         with:
@@ -61,3 +68,7 @@ jobs:
           name: html-report
           path: playwright-report
           retention-days: 14
+      - name: Delete individual blob reports
+        uses: geekyeggo/delete-artifact@v5
+        with:
+          name: blob-report-*

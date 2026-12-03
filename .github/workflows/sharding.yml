@@ -16,7 +16,7 @@ jobs:
         with:
           node-version: 24
       - name: Install dependencies
-        run: npm ci
+        run: npm i
       - name: Install Playwright browsers
         run: npx playwright install --with-deps
       - name: Run Playwright tests
@@ -40,7 +40,7 @@ jobs:
         with:
           node-version: 24
       - name: Install dependencies
-        run: npm ci
+        run: npm i
       - name: Download blob reports from GitHub Actions Artifacts
         uses: actions/download-artifact@v8
         with:
